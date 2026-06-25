@@ -1,26 +1,35 @@
 application:
-  name: warm-drift-reminder-app
+  name: reminder-app
   pods:
-    - name: backend
-      image: "# filled by pipeline:backend"
-      path: /api
-      servicePorts:
-        - 8000
-      vars:
-        APP_ENV: "development"
-        DATABASE_URL: "sqlite:///./reminders.db"
-        DEBUG: "true"
-        TWILIO_ACCOUNT_SID: "your_twilio_account_sid_here"
-        TWILIO_AUTH_TOKEN: "your_twilio_auth_token_here"
-        TWILIO_PHONE_NUMBER: "your_twilio_phone_number_here"
-        VAPI_API_KEY: "your_vapi_api_key_here"
-        VAPI_PHONE_NUMBER_ID: "your_vapi_phone_number_id_here"
     - name: frontend
-      image: "# filled by pipeline:frontend"
+      image: "registry.nexlayer.io/user_01kna6j8vrcfj9q0wjtq5qsq3n/reminder-app:19effc6d578"
       path: /
       servicePorts:
         - 3000
       vars:
-        API_URL: "http://backend.pod:8000"
+        NODE_ENV: production
+        PORT: "3000"
         NEXT_PUBLIC_API_URL: "http://backend.pod:8000"
-        VITE_API_URL: "http://backend.pod:8000"
+    - name: backend
+      image: "registry.nexlayer.io/user_01kna6j8vrcfj9q0wjtq5qsq3n/reminder-app:19effc6d578"
+      servicePorts:
+        - 8000
+      vars:
+        DATABASE_URL: "postgresql://appuser:${POSTGRES_PASSWORD}@db.pod:5432/reminder_db"
+        VAPI_API_KEY: "REQUIRED_SECRET"
+        VAPI_PHONE_NUMBER_ID: "REQUIRED_SECRET"
+        TWILIO_ACCOUNT_SID: "REQUIRED_SECRET"
+        TWILIO_AUTH_TOKEN: "REQUIRED_SECRET"
+        TWILIO_PHONE_NUMBER: "REQUIRED_SECRET"
+    - name: db
+      image: mirror.gcr.io/library/postgres:16-alpine
+      servicePorts:
+        - 5432
+      vars:
+        POSTGRES_USER: appuser
+        POSTGRES_PASSWORD: "${POSTGRES_PASSWORD}"
+        POSTGRES_DB: reminder_db
+      volumes:
+        - name: reminder-app-postgres-data
+          size: 10Gi
+          mountPath: /var/lib/postgresql
