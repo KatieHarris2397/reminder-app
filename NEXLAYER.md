@@ -15,7 +15,7 @@
 
 ## Project Summary
 <!-- nexlayer:section agent-managed=project_summary -->
-A full-stack reminder application that integrates with Vapi AI to provide automated voice call reminders. It features a Next.js frontend for reminder management and a FastAPI backend for scheduling and call orchestration.
+A full-stack reminder application that integrates with Vapi AI to send automated voice call reminders to users based on scheduled dates and times.
 <!-- nexlayer:end -->
 
 ## Technology Stack
@@ -26,17 +26,17 @@ A full-stack reminder application that integrates with Vapi AI to provide automa
 | FastAPI | framework | 0.109 | README.md |
 | Python | language | 3.13 | README.md |
 | TypeScript | language | 5.4 | README.md |
-| SQLAlchemy | tool | unknown | README.md |
+| SQLAlchemy | tool | latest | README.md |
 | Tailwind CSS | framework | 3.4 | README.md |
 <!-- nexlayer:end -->
 
 ## Repository Structure
 <!-- nexlayer:section agent-managed=structure_map -->
-- frontend/ — Next.js application for reminder dashboard and management
-- backend/app/main.py — FastAPI application entry point
-- backend/app/database.py — SQLAlchemy configuration and session management
+- frontend/ — Next.js application for reminder management and dashboard
+- backend/app/main.py — FastAPI entry point
+- backend/app/database.py — SQLAlchemy connection and session setup
 - backend/app/models.py — Database schema definitions
-- backend/app/routers/ — API route handlers for reminder operations
+- backend/app/routers/ — API endpoints for reminder lifecycle
 <!-- nexlayer:end -->
 
 ## External Services Required
@@ -75,20 +75,72 @@ BACKEND_URL=http://localhost:8000
 
 ## Nexlayer Setup
 <!-- nexlayer:section agent-managed=nexlayer_setup -->
+### Pod Environment Variables
+
+| Pod | Variable | Value | Kind |
+|-----|----------|-------|------|
+| `frontend` | `NODE_ENV` | `production` | plain |
+| `frontend` | `PORT` | `"3000"` | plain |
+| `frontend` | `NEXT_PUBLIC_API_URL` | `"http://backend.pod:8000"` | plain |
+| `backend` | `DATABASE_URL` | `"postgresql://appuser:apppass@db.pod:5432/reminder_db"` | plain |
+| `backend` | `VAPI_API_KEY` | _(set via Nexlayer dashboard)_ | secret |
+| `backend` | `VAPI_PHONE_NUMBER_ID` | `"REQUIRED_SECRET"` | plain |
+| `backend` | `TWILIO_ACCOUNT_SID` | `"REQUIRED_SECRET"` | plain |
+| `backend` | `TWILIO_AUTH_TOKEN` | _(set via Nexlayer dashboard)_ | secret |
+| `backend` | `TWILIO_PHONE_NUMBER` | `"REQUIRED_SECRET"` | plain |
+| `db` | `POSTGRES_USER` | `appuser` | plain |
+| `db` | `POSTGRES_PASSWORD` | _(set via Nexlayer dashboard)_ | secret |
+| `db` | `POSTGRES_DB` | `reminder_db` | plain |
+| `reminder-app-postgres-data` | `size` | `10Gi` | plain |
+| `reminder-app-postgres-data` | `mountPath` | `/var/lib/postgresql` | plain |
+
+### Secrets Required
+
+Set these in the Nexlayer dashboard before deploying:
+
+- `VAPI_API_KEY` (`backend` pod)
+- `TWILIO_AUTH_TOKEN` (`backend` pod)
+- `POSTGRES_PASSWORD` (`db` pod)
+
 ### nexlayer.yaml
 
 ```yaml
 application:
-  name: warm-drift-reminder-app
+  name: reminder-app
   pods:
-    - name: app
-      image: "# filled by pipeline"
+    - name: frontend
+      image: "registry.nexlayer.io/user_01kna6j8vrcfj9q0wjtq5qsq3n/reminder-app:19effc6d578"
       path: /
       servicePorts:
-        - 80
-      vars: {}
+        - 3000
+      vars:
+        NODE_ENV: production
+        PORT: "3000"
+        NEXT_PUBLIC_API_URL: "http://backend.pod:8000"
+    - name: backend
+      image: "registry.nexlayer.io/user_01kna6j8vrcfj9q0wjtq5qsq3n/reminder-app:19effc6d578"
+      servicePorts:
+        - 8000
+      vars:
+        DATABASE_URL: "postgresql://appuser:apppass@db.pod:5432/reminder_db"
+        VAPI_API_KEY: "REQUIRED_SECRET"
+        VAPI_PHONE_NUMBER_ID: "REQUIRED_SECRET"
+        TWILIO_ACCOUNT_SID: "REQUIRED_SECRET"
+        TWILIO_AUTH_TOKEN: "REQUIRED_SECRET"
+        TWILIO_PHONE_NUMBER: "REQUIRED_SECRET"
+    - name: db
+      image: mirror.gcr.io/library/postgres:16-alpine
+      servicePorts:
+        - 5432
+      vars:
+        POSTGRES_USER: appuser
+        POSTGRES_PASSWORD: apppass
+        POSTGRES_DB: reminder_db
+      volumes:
+        - name: reminder-app-postgres-data
+          size: 10Gi
+          mountPath: /var/lib/postgresql
 ```
-
 <!-- nexlayer:end -->
 
 ## Nexlayer Deployment Plan
@@ -121,21 +173,47 @@ application:
 
 ## Nexlayer Configuration
 <!-- nexlayer:section agent-managed=nexlayer_config -->
-**Last deployed:** 2026-06-11T18:04:12Z  
-**Live URL:** https://kitbear-studio-warm-drift-reminder-app.cloud.nexlayer.ai  
-**Runtime:** docs · **Port:** 80  
-**Deploy branch:** main  
+**Last deployed:** 2026-06-25T17:17:48Z  
+**Live URL:** https://kitbear-studio-reminder-app.cloud.nexlayer.ai  
+**Runtime:**  · **Port:** auto-detected  
+**Deploy branch:** nexlayer  
 
 ```yaml
 application:
-  name: warm-drift-reminder-app
+  name: reminder-app
   pods:
-    - name: app
-      image: "# filled by pipeline"
+    - name: frontend
+      image: "registry.nexlayer.io/user_01kna6j8vrcfj9q0wjtq5qsq3n/reminder-app:19effc6d578"
       path: /
       servicePorts:
-        - 80
-      vars: {}
+        - 3000
+      vars:
+        NODE_ENV: production
+        PORT: "3000"
+        NEXT_PUBLIC_API_URL: "http://backend.pod:8000"
+    - name: backend
+      image: "registry.nexlayer.io/user_01kna6j8vrcfj9q0wjtq5qsq3n/reminder-app:19effc6d578"
+      servicePorts:
+        - 8000
+      vars:
+        DATABASE_URL: "postgresql://appuser:apppass@db.pod:5432/reminder_db"
+        VAPI_API_KEY: "REQUIRED_SECRET"
+        VAPI_PHONE_NUMBER_ID: "REQUIRED_SECRET"
+        TWILIO_ACCOUNT_SID: "REQUIRED_SECRET"
+        TWILIO_AUTH_TOKEN: "REQUIRED_SECRET"
+        TWILIO_PHONE_NUMBER: "REQUIRED_SECRET"
+    - name: db
+      image: mirror.gcr.io/library/postgres:16-alpine
+      servicePorts:
+        - 5432
+      vars:
+        POSTGRES_USER: appuser
+        POSTGRES_PASSWORD: apppass
+        POSTGRES_DB: reminder_db
+      volumes:
+        - name: reminder-app-postgres-data
+          size: 10Gi
+          mountPath: /var/lib/postgresql
 ```
 <!-- nexlayer:end -->
 
@@ -143,6 +221,7 @@ application:
 <!-- nexlayer:section agent-managed=build_history -->
 | Date | Status | Notes |
 |------|--------|-------|
-| 2026-06-11T18:03:31Z | analyzed | initial repo analysis |
-| 2026-06-11T18:04:12Z | success | deployed https://kitbear-studio-warm-drift-reminder-app.cloud.nexlayer.ai |
+| 2026-06-25T17:15:12Z | analyzed | initial repo analysis |
+| 2026-06-25T17:17:48Z | success | deployed https://kitbear-studio-reminder-app.cloud.nexlayer.ai |
 <!-- nexlayer:end -->
+
