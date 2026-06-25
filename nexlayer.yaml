@@ -1,0 +1,26 @@
+application:
+  name: warm-drift-reminder-app
+  pods:
+    - name: backend
+      image: "# filled by pipeline:backend"
+      path: /api
+      servicePorts:
+        - 8000
+      vars:
+        APP_ENV: "development"
+        DATABASE_URL: "sqlite:///./reminders.db"
+        DEBUG: "true"
+        TWILIO_ACCOUNT_SID: "your_twilio_account_sid_here"
+        TWILIO_AUTH_TOKEN: "your_twilio_auth_token_here"
+        TWILIO_PHONE_NUMBER: "your_twilio_phone_number_here"
+        VAPI_API_KEY: "your_vapi_api_key_here"
+        VAPI_PHONE_NUMBER_ID: "your_vapi_phone_number_id_here"
+    - name: frontend
+      image: "# filled by pipeline:frontend"
+      path: /
+      servicePorts:
+        - 3000
+      vars:
+        API_URL: "http://backend.pod:8000"
+        NEXT_PUBLIC_API_URL: "http://backend.pod:8000"
+        VITE_API_URL: "http://backend.pod:8000"
