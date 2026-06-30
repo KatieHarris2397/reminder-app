@@ -15,7 +15,7 @@
 
 ## Project Summary
 <!-- nexlayer:section agent-managed=project_summary -->
-A full-stack reminder application that integrates with Vapi AI to send automated voice call reminders to users based on scheduled dates and times.
+A full-stack reminder application that integrates with Vapi AI to send automated voice call reminders to users at scheduled times.
 <!-- nexlayer:end -->
 
 ## Technology Stack
@@ -26,16 +26,17 @@ A full-stack reminder application that integrates with Vapi AI to send automated
 | FastAPI | framework | 0.109 | README.md |
 | Python | language | 3.13 | README.md |
 | TypeScript | language | 5.4 | README.md |
-| PostgreSQL | database | latest | README.md, backend/app/database.py |
+| SQLAlchemy | tool | latest | README.md |
 | Tailwind CSS | framework | 3.4 | README.md |
 <!-- nexlayer:end -->
 
 ## Repository Structure
 <!-- nexlayer:section agent-managed=structure_map -->
-- frontend/ — Next.js application for the user dashboard and reminder management
-- backend/app/ — FastAPI server containing business logic, API routes, and DB models
-- backend/app/routers/ — Specialized API endpoints for reminders and calls
-- backend/app/database.py — SQLAlchemy configuration and session management
+- frontend/ — Next.js application with App Router and Framer Motion
+- backend/app/main.py — FastAPI application entry point
+- backend/app/database.py — SQLAlchemy engine and session configuration
+- backend/app/models.py — Database schema definitions
+- backend/app/routers/ — API endpoint logic for reminder management
 <!-- nexlayer:end -->
 
 ## External Services Required
@@ -163,7 +164,7 @@ application:
 
 ## Nexlayer Configuration
 <!-- nexlayer:section agent-managed=nexlayer_config -->
-**Last deployed:** 2026-06-25T21:08:22Z  
+**Last deployed:** 2026-06-30T14:31:14Z  
 **Live URL:** https://kitbear-studio-reminder-app.cloud.nexlayer.ai  
 **Runtime:**  · **Port:** auto-detected  
 **Deploy branch:** nexlayer  
@@ -211,7 +212,8 @@ application:
 <!-- nexlayer:section agent-managed=build_history -->
 | Date | Status | Notes |
 |------|--------|-------|
-| 2026-06-25T21:07:10Z | analyzed | initial repo analysis |
-| 2026-06-25T21:08:22Z | success | deployed https://kitbear-studio-reminder-app.cloud.nexlayer.ai |
+| 2026-06-30T14:28:06Z | analyzed | initial repo analysis |
+| 2026-06-30T14:31:14Z | success | deployed https://kitbear-studio-reminder-app.cloud.nexlayer.ai |
 <!-- nexlayer:end -->
+
 
