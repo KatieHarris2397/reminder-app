@@ -1,0 +1,26 @@
+application:
+  name: reminder-app
+  pods:
+    - name: backend
+      image: "registry.nexlayer.io/user_01kna6j8vrcfj9q0wjtq5qsq3n/reminder-app-backend:19f3cb66ea9"
+      path: /api
+      servicePorts:
+        - 8000
+      vars:
+        APP_ENV: "development"
+        DATABASE_URL: "sqlite:///./reminders.db"
+        DEBUG: "true"
+        TWILIO_ACCOUNT_SID: "your_twilio_account_sid_here"
+        TWILIO_AUTH_TOKEN: "your_twilio_auth_token_here"
+        TWILIO_PHONE_NUMBER: "your_twilio_phone_number_here"
+        VAPI_API_KEY: "${VAPI_API_KEY}"
+        VAPI_PHONE_NUMBER_ID: "your_vapi_phone_number_id_here"
+    - name: frontend
+      image: "registry.nexlayer.io/user_01kna6j8vrcfj9q0wjtq5qsq3n/reminder-app-frontend:19f3cb66ea9"
+      path: /
+      servicePorts:
+        - 3000
+      vars:
+        API_URL: "http://backend.pod:8000"
+        NEXT_PUBLIC_API_URL: "http://backend.pod:8000"
+        VITE_API_URL: "http://backend.pod:8000"
